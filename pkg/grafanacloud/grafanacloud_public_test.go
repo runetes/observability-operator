@@ -4,9 +4,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/adevinta/observability-operator/pkg/grafanacloud"
 	"github.com/go-logr/logr"
 	"github.com/grafana/grafana-com-public-clients/go/gcom"
+	"github.com/runetes/observability-operator/pkg/grafanacloud"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -30,13 +30,13 @@ func TestGetStack(t *testing.T) {
 
 	gcomClient := defaultGCOMClient(token)
 
-	client := grafanacloud.NewClient(log, gcomClient, "adevinta")
+	client := grafanacloud.NewClient(log, gcomClient, "runetes")
 
-	stack, err := client.GetStack("adevintatest")
+	stack, err := client.GetStack("runetestest")
 	require.NoError(t, err)
 	assert.Equal(t, 150026, stack.StackID)
-	assert.Equal(t, "adevintatest", stack.Slug)
-	assert.Equal(t, "https://adevintatest.grafana.net", stack.URL)
+	assert.Equal(t, "runetestest", stack.Slug)
+	assert.Equal(t, "https://runetestest.grafana.net", stack.URL)
 	assert.Equal(t, "https://logs-prod-eu-west-0.grafana.net", stack.LogsURL)
 	assert.Equal(t, 8302, stack.LogsInstanceID)
 	assert.Equal(t, "https://prometheus-prod-01-eu-west-0.grafana.net", stack.PromURL)
@@ -53,7 +53,7 @@ func TestListStacks(t *testing.T) {
 
 	gcomClient := defaultGCOMClient(token)
 
-	client := grafanacloud.NewClient(log, gcomClient, "adevinta")
+	client := grafanacloud.NewClient(log, gcomClient, "runetes")
 
 	stacks, err := client.ListStacks()
 	require.NoError(t, err)
@@ -70,9 +70,9 @@ func TestGetTracesConnection(t *testing.T) {
 
 	gcomClient := defaultGCOMClient(token)
 
-	client := grafanacloud.NewClient(log, gcomClient, "adevinta")
+	client := grafanacloud.NewClient(log, gcomClient, "runetes")
 
-	num, url, err := client.GetTracesConnection("adevintatest")
+	num, url, err := client.GetTracesConnection("runetestest")
 	require.NoError(t, err)
 	assert.Equal(t, url, "https://otlp-gateway-prod-eu-west-0.grafana.net")
 	assert.Equal(t, num, 150026)

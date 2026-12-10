@@ -10,7 +10,7 @@ import (
 	gcom "github.com/grafana/grafana-com-public-clients/go/gcom"
 )
 
-var Config *config = NewConfig("adevinta.com")
+var Config *config = NewConfig("runetes.dev")
 
 type config struct {
 	// Destination GrafanaCloud stack selection

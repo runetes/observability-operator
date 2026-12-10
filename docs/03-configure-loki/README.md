@@ -4,13 +4,13 @@
 > Administrators can modify the domain of the cluster, which will affect the domain used by label and annotation keys.
 > If the cluster's domain is `example.com` the labels and annotations will match it, e.g. `grafanacloud.example.com/stack-name`.
 >
-> In this document we'll use `adevinta.com` as the cluster domain.
+> In this document we'll use `runetes.dev` as the cluster domain.
 
 ## Overview
 
 To send [`Pod`][k8s-pod] logs to Grafana Cloud, you'll need one step:
 
-1. To configure your team's Grafana Cloud stack (account) in your [`Namespace`][k8s-namespace] definition, using the **[annotation][k8s-annotation]** `grafanacloud.adevinta.com/stack-name: <YOUR STACK NAME>`.
+1. To configure your team's Grafana Cloud stack (account) in your [`Namespace`][k8s-namespace] definition, using the **[annotation][k8s-annotation]** `grafanacloud.runetes.dev/stack-name: <YOUR STACK NAME>`.
 
 ![Log architecture diagram](../images/logs-overview.png)
 
@@ -24,11 +24,11 @@ kind: Namespace
 metadata:
   # Ommitted for brevity
   annotations:
-+   grafanacloud.adevinta.com/stack-name: mystack
++   grafanacloud.runetes.dev/stack-name: mystack
 ```
 
 > [!NOTE]
-> By leveraging the `grafanacloud.adevinta.com/stack-name` annotation, your team can have multiple namespaces using the same Grafana Cloud stack.
+> By leveraging the `grafanacloud.runetes.dev/stack-name` annotation, your team can have multiple namespaces using the same Grafana Cloud stack.
 
 After the configuration is applied, the logs will start flowing to your Grafana Cloud stack.
 
@@ -42,11 +42,11 @@ kind: Namespace
 metadata:
   # Ommitted for brevity
   annotations:
-+   grafanacloud.adevinta.com/stack-name: firststack,secondstack
++   grafanacloud.runetes.dev/stack-name: firststack,secondstack
 ```
 
 > [!NOTE]
-> By leveraging the `grafanacloud.adevinta.com/stack-name` annotation, your team can have multiple namespaces using **multiple** Grafana Cloud stacks.
+> By leveraging the `grafanacloud.runetes.dev/stack-name` annotation, your team can have multiple namespaces using **multiple** Grafana Cloud stacks.
 
 After the configuration is applied, the logs will start flowing to your Grafana Cloud stacks.
 
@@ -62,7 +62,7 @@ spec:
     spec:
       metadata:
         annotations:
-+           grafanacloud.adevinta.com/logs: disabled
++           grafanacloud.runetes.dev/logs: disabled
 ```
 
 [k8s-annotation]: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/

@@ -32,7 +32,7 @@ func TestWatchPeriodicallySyncsGrafanaCloudStacks(t *testing.T) {
 		ListStacksFunc: func() (Stacks, error) {
 			fmt.Println("listStacks")
 			return []Stack{
-				{Slug: "adevintaruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
+				{Slug: "runetesruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
 			}, nil
 		},
 	}
@@ -106,9 +106,9 @@ func TestGrafanaStackReconcileTriggersUpdateForAddedAndDeletedStacks(t *testing.
 	gcClient := &MockStackListerFunc{
 		ListStacksFunc: func() (Stacks, error) {
 			return []Stack{
-				{Slug: "adevintatenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
-				{Slug: "adevintaruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
-				{Slug: "adevintanewtenants1", LogsInstanceID: 9878, LogsURL: "https://logs.grafanacloud.fr"},
+				{Slug: "runetestenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
+				{Slug: "runetesruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
+				{Slug: "runetesnewtenants1", LogsInstanceID: 9878, LogsURL: "https://logs.grafanacloud.fr"},
 			}, nil
 		},
 	}
@@ -117,9 +117,9 @@ func TestGrafanaStackReconcileTriggersUpdateForAddedAndDeletedStacks(t *testing.
 		GrafanaCloudClient:       gcClient,
 		GrafanaStackChangeEvents: grafanaStackChangeEvents,
 		OriginalStacks: map[string]struct{}{
-			"adevintatenant":      {},
-			"adevintaothertenant": {},
-			"adevintaruntime":     {},
+			"runetestenant":      {},
+			"runetesothertenant": {},
+			"runetesruntime":     {},
 		},
 	}
 	wg := sync.WaitGroup{}
@@ -127,8 +127,8 @@ func TestGrafanaStackReconcileTriggersUpdateForAddedAndDeletedStacks(t *testing.
 	go func() {
 		for evt := range grafanaStackChangeEvents {
 			switch evt.Object.GetName() {
-			case "adevintanewtenants1":
-			case "adevintaothertenant":
+			case "runetesnewtenants1":
+			case "runetesothertenant":
 			default:
 				assert.Fail(t, "unexpected reconciliation of grafanacloud stack %s", evt.Object.GetName())
 			}
@@ -139,9 +139,9 @@ func TestGrafanaStackReconcileTriggersUpdateForAddedAndDeletedStacks(t *testing.
 	assert.EqualValues(t, 1, gcClient.ListStacksCalls)
 	close(grafanaStackChangeEvents)
 	assert.Equal(t, map[string]struct{}{
-		"adevintatenant":      {},
-		"adevintanewtenants1": {},
-		"adevintaruntime":     {},
+		"runetestenant":      {},
+		"runetesnewtenants1": {},
+		"runetesruntime":     {},
 	}, reconciler.OriginalStacks)
 	wg.Wait()
 }
@@ -150,9 +150,9 @@ func TestGrafanaStackReconcileStackNoChangesDoesNotPopulateEvents(t *testing.T) 
 	gcClient := &MockStackListerFunc{
 		ListStacksFunc: func() (Stacks, error) {
 			return []Stack{
-				{Slug: "adevintatenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
-				{Slug: "adevintaruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
-				{Slug: "adevintaothertenant", LogsInstanceID: 9878, LogsURL: "https://logs.grafanacloud.fr"},
+				{Slug: "runetestenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
+				{Slug: "runetesruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
+				{Slug: "runetesothertenant", LogsInstanceID: 9878, LogsURL: "https://logs.grafanacloud.fr"},
 			}, nil
 		},
 	}
@@ -161,9 +161,9 @@ func TestGrafanaStackReconcileStackNoChangesDoesNotPopulateEvents(t *testing.T) 
 		GrafanaCloudClient:       gcClient,
 		GrafanaStackChangeEvents: grafanaStackChangeEvents,
 		OriginalStacks: map[string]struct{}{
-			"adevintatenant":      {},
-			"adevintaothertenant": {},
-			"adevintaruntime":     {},
+			"runetestenant":      {},
+			"runetesothertenant": {},
+			"runetesruntime":     {},
 		},
 	}
 	wg := sync.WaitGroup{}
@@ -181,9 +181,9 @@ func TestGrafanaStackReconcileStackNoChangesDoesNotPopulateEvents(t *testing.T) 
 	assert.EqualValues(t, 1, gcClient.ListStacksCalls)
 	close(grafanaStackChangeEvents)
 	assert.Equal(t, reconciler.OriginalStacks, map[string]struct{}{
-		"adevintatenant":      {},
-		"adevintaothertenant": {},
-		"adevintaruntime":     {},
+		"runetestenant":      {},
+		"runetesothertenant": {},
+		"runetesruntime":     {},
 	})
 	wg.Wait()
 }

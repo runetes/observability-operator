@@ -640,14 +640,14 @@ func TestGrafanaCloudCreateLokiConfigMaps(t *testing.T) {
 	k8sClient := testK8sLister{
 		Client: fake.NewClientBuilder().WithObjects(
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-dev", Labels: map[string]string{Config.logsLabelKey: "disabled"}}},
-			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "other-tenant-pro", Annotations: map[string]string{Config.stackNameAnnotationKey: "adevintaothertenant"}}},
-			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "another-tenant-pro", Labels: map[string]string{Config.logsLabelKey: "enabled"}, Annotations: map[string]string{Config.stackNameAnnotationKey: "adevintaanothertenant"}}},
-			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-without-env-in-name", Annotations: map[string]string{Config.stackNameAnnotationKey: "adevintatenant"}}},
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "other-tenant-pro", Annotations: map[string]string{Config.stackNameAnnotationKey: "runetesothertenant"}}},
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "another-tenant-pro", Labels: map[string]string{Config.logsLabelKey: "enabled"}, Annotations: map[string]string{Config.stackNameAnnotationKey: "runetesanothertenant"}}},
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-without-env-in-name", Annotations: map[string]string{Config.stackNameAnnotationKey: "runetestenant"}}},
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-not-in-gc-pro"}},
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{
 				Name: "system",
 				Annotations: map[string]string{
-					Config.stackNameAnnotationKey: "adevintaruntime",
+					Config.stackNameAnnotationKey: "runetesruntime",
 				},
 			}},
 		).Build(),
@@ -799,10 +799,10 @@ func TestGrafanaCloudCreateLokiConfigMaps(t *testing.T) {
 	gcClient := &GrafanaCloudClientFunc{
 		ListStacksFunc: func() (Stacks, error) {
 			return []Stack{
-				{Slug: "adevintatenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
-				{Slug: "adevintaothertenant", LogsInstanceID: 5678, LogsURL: "https://logs.grafanacloud.com"},
-				{Slug: "adevintaanothertenant", LogsInstanceID: 6789, LogsURL: "https://logs.grafanacloud.com"},
-				{Slug: "adevintaruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
+				{Slug: "runetestenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
+				{Slug: "runetesothertenant", LogsInstanceID: 5678, LogsURL: "https://logs.grafanacloud.com"},
+				{Slug: "runetesanothertenant", LogsInstanceID: 6789, LogsURL: "https://logs.grafanacloud.com"},
+				{Slug: "runetesruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
 			}, nil
 		},
 	}
@@ -832,18 +832,18 @@ func TestGrafanaCloudCreateLokiConfigMaps(t *testing.T) {
 func TestGrafanaCloudCreateLokiConfigMapsForMultipleStacks(t *testing.T) {
 	k8sClient := testK8sLister{
 		Client: fake.NewClientBuilder().WithObjects(
-			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-dev", Annotations: map[string]string{Config.stackNameAnnotationKey: "adevintatenant"}}},
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-dev", Annotations: map[string]string{Config.stackNameAnnotationKey: "runetestenant"}}},
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{
 				Name: "other-tenant-pro",
 				Annotations: map[string]string{
-					Config.stackNameAnnotationKey: "adevintastack1,adevintastack2",
+					Config.stackNameAnnotationKey: "runetesstack1,runetesstack2",
 				},
 			}},
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "tenant-not-in-gc-pro"}},
 			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{
 				Name: "system",
 				Annotations: map[string]string{
-					Config.stackNameAnnotationKey: "adevintaruntime",
+					Config.stackNameAnnotationKey: "runetesruntime",
 				},
 			}},
 		).Build(),
@@ -947,11 +947,11 @@ func TestGrafanaCloudCreateLokiConfigMapsForMultipleStacks(t *testing.T) {
 	gcClient := &GrafanaCloudClientFunc{
 		ListStacksFunc: func() (Stacks, error) {
 			return []Stack{
-				{Slug: "adevintatenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
-				{Slug: "adevintaothertenant", LogsInstanceID: 5678, LogsURL: "https://logs.grafanacloud.com"},
-				{Slug: "adevintaruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
-				{Slug: "adevintastack1", LogsInstanceID: 5566, LogsURL: "https://logs.grafanacloud.com"},
-				{Slug: "adevintastack2", LogsInstanceID: 6655, LogsURL: "https://logs.grafanacloud.fr"},
+				{Slug: "runetestenant", LogsInstanceID: 1234, LogsURL: "https://logs.grafanacloud.de"},
+				{Slug: "runetesothertenant", LogsInstanceID: 5678, LogsURL: "https://logs.grafanacloud.com"},
+				{Slug: "runetesruntime", LogsInstanceID: 9876, LogsURL: "https://logs.grafanacloud.es"},
+				{Slug: "runetesstack1", LogsInstanceID: 5566, LogsURL: "https://logs.grafanacloud.com"},
+				{Slug: "runetesstack2", LogsInstanceID: 6655, LogsURL: "https://logs.grafanacloud.fr"},
 			}, nil
 		},
 	}

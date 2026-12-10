@@ -8,9 +8,9 @@ import (
 	"time"
 
 	advlog "github.com/adevinta/go-log-toolkit"
-	"github.com/adevinta/observability-operator/pkg/controllers"
-	"github.com/adevinta/observability-operator/pkg/grafanacloud"
 	"github.com/grafana/grafana-com-public-clients/go/gcom"
+	"github.com/runetes/observability-operator/pkg/controllers"
+	"github.com/runetes/observability-operator/pkg/grafanacloud"
 	"github.com/sirupsen/logrus"
 	networkingv1 "k8s.io/api/networking/v1"
 	_ "k8s.io/client-go/plugin/pkg/client/auth/gcp"
@@ -50,7 +50,7 @@ func main() {
 	var clusterRegion string
 	flag.StringVar(&clusterRegion, "cluster-region", missing, "The region the cluster runs in. This will add the region tag to all collected metrics.")
 	var clusterDomain string
-	flag.StringVar(&clusterDomain, "cluster-domain", "adevinta.com", "The domain used for labels, annotations and leader election.")
+	flag.StringVar(&clusterDomain, "cluster-domain", "runetes.dev", "The domain used for labels, annotations and leader election.")
 	// #############################################
 
 	// ############## Feature toggles ##############
@@ -85,7 +85,7 @@ func main() {
 	// ############## GrafanaCloud configuration ##############
 	// Name identifier of the GrafanaCloud organization controlling all stacks
 	var grafanaCloudOrgSlug string
-	flag.StringVar(&grafanaCloudOrgSlug, "grafana-cloud-organization-name", "adevinta", "The name of the grafanacloud organization hosting all stacks used as destination for telemetry")
+	flag.StringVar(&grafanaCloudOrgSlug, "grafana-cloud-organization-name", "runetes", "The name of the grafanacloud organization hosting all stacks used as destination for telemetry")
 	// Name of the secret containing credentials to access GrafanaCloud
 	var grafanaCloudCredentials string
 	flag.StringVar(&grafanaCloudCredentials, "grafana-cloud-metrics-credentials", "", "Secret used to store Grafana Cloud credentials")

@@ -6,9 +6,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/adevinta/observability-operator/pkg/grafanacloud"
-	"github.com/adevinta/observability-operator/pkg/test_helpers"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
+	"github.com/runetes/observability-operator/pkg/grafanacloud"
+	"github.com/runetes/observability-operator/pkg/test_helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
@@ -424,7 +424,7 @@ func TestShouldUpdatePodMonitorAnnotationWhenNamespaceChanges(t *testing.T) {
 			Namespace: corev1.Namespace{
 				ObjectMeta: ctrl.ObjectMeta{
 					Annotations: map[string]string{
-						Config.stackNameAnnotationKey: "adevintastacktest",
+						Config.stackNameAnnotationKey: "runetesstacktest",
 					},
 				},
 			},
@@ -433,7 +433,7 @@ func TestShouldUpdatePodMonitorAnnotationWhenNamespaceChanges(t *testing.T) {
 			},
 			ExpectedPodMonitorAnnotations: map[string]string{
 				"should-not-touch-this-annotation": "my-value-5",
-				Config.stackNameAnnotationKey:      "adevintastacktest",
+				Config.stackNameAnnotationKey:      "runetesstacktest",
 			},
 		},
 	}

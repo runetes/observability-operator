@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adevinta/observability-operator/pkg/grafanacloud"
 	"github.com/go-logr/logr"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
 	promcommonconfig "github.com/prometheus/common/config"
 	promconfig "github.com/prometheus/prometheus/config"
 	"github.com/prometheus/prometheus/discovery/kubernetes"
+	"github.com/runetes/observability-operator/pkg/grafanacloud"
 	"gopkg.in/yaml.v3"
 	autoscaling "k8s.io/api/autoscaling/v1"
 	corev1 "k8s.io/api/core/v1"

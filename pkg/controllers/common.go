@@ -22,7 +22,7 @@ import (
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var Config *config = NewConfig("adevinta.com")
+var Config *config = NewConfig("runetes.dev")
 
 type config struct {
 	// Destination GrafanaCloud stack selection
