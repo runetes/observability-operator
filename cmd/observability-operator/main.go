@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	advlog "github.com/adevinta/go-log-toolkit"
 	"github.com/grafana/grafana-com-public-clients/go/gcom"
+	advlog "github.com/runetes/go-log-toolkit"
 	"github.com/runetes/observability-operator/pkg/controllers"
 	"github.com/runetes/observability-operator/pkg/grafanacloud"
 	"github.com/sirupsen/logrus"
