@@ -127,14 +127,14 @@ go run cmd/observability-operator/main.go\
     -cluster-name='observability-operator-demo'\
     -cluster-region='eu-west-1'\
     -cluster-environment='dev'\
-    -cluster-domain='adevinta.com'
+    -cluster-domain='runetes.dev'
 ```
 
 ### B. In-cluster (within your local kind cluster)
 
 ```bash
-docker build -t local/adevinta/observability-operator:latest .
-kind load docker-image --name observability-operator-demo local/adevinta/observability-operator:latest
+docker build -t local/runetes/observability-operator:latest .
+kind load docker-image --name observability-operator-demo local/runetes/observability-operator:latest
 
 cat << EOF > secrets.yaml 
 kind: Secret
@@ -152,13 +152,13 @@ kubectl apply -f secrets.yaml
 
 helm upgrade observability-operator helm-chart/observability-operator --install --namespace observability-operator\
   --set image.registry=local\
-  --set image.repository=adevinta/observability-operator\
+  --set image.repository=runetes/observability-operator\
   --set image.tag=latest\
   --set image.pullPolicy=Never\
   --set enableSelfVpa=false\
   --set clusterName=observability-operator-demo\
   --set region=eu-west-1\
-  --set clusterDomain=adevinta.com\
+  --set clusterDomain=runetes.dev\
   --set excludeNamespaces=kube-system\
   --set credentials.GRAFANA_CLOUD_TOKEN.secretName=observability-operator-grafana-cloud-credentials\
   --set credentials.GRAFANA_CLOUD_TRACES_TOKEN.secretName=observability-operator-grafana-cloud-credentials

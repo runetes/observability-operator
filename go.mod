@@ -1,4 +1,4 @@
-module github.com/adevinta/observability-operator
+module github.com/runetes/observability-operator
 
 go 1.22.3
 

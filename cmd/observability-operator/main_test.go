@@ -25,7 +25,7 @@ import (
 var (
 	testenv         env.Environment
 	imageRegistry   = "local"
-	imageRepository = "adevinta/observability-operator"
+	imageRepository = "runetes/observability-operator"
 	imageTag        = "latest"
 	imageFullUrl    = imageRegistry + "/" + imageRepository + ":" + imageTag
 	kindClusterName = envconf.RandomName("observability", 16)

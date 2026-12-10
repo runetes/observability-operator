@@ -197,4 +197,4 @@ The Helm chart provides the following options:
 | namespaces.tracesNamespace.name     | Yes       | observability                | The name of the provisioned namespace where Alloy deployments will be allocated to                                                                                                              |
 | namespaces.prometheusNamespace.name | Yes       | platform-services            | The name of the provisioned namespace where Prometheus deployments will be allocated to                                                                                                              |
 
-[^1]: <https://github.com/adevinta/observability-operator/blob/master/pkg/grafanacloud/fluentd_template.conf>
+[^1]: <https://github.com/runetes/observability-operator/blob/main/pkg/grafanacloud/fluentd_template.conf>

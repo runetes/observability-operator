@@ -7,11 +7,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/adevinta/observability-operator/pkg/grafanacloud"
-	"github.com/adevinta/observability-operator/pkg/test_helpers"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
 	"github.com/prometheus/prometheus/pkg/labels"
 	"github.com/prometheus/prometheus/pkg/relabel"
+	"github.com/runetes/observability-operator/pkg/grafanacloud"
+	"github.com/runetes/observability-operator/pkg/test_helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
@@ -1031,7 +1031,7 @@ func TestReconcileTracesCollector(t *testing.T) {
 	tenantNs := newNamespace("teamtest-dev")
 
 	tenantNs.Annotations = map[string]string{
-		Config.stackNameAnnotationKey: "adevintaobs",
+		Config.stackNameAnnotationKey: "runetesobs",
 		Config.tracesAnnotationKey:    "enabled",
 	}
 

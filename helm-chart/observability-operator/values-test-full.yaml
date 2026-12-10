@@ -4,7 +4,7 @@
 replicaCount: 1
 image:
   registry: ghcr.io
-  repository: adevinta/observability-operator
+  repository: runetes/observability-operator
   tag: latest
 
 pullPolicy: IfNotPresent

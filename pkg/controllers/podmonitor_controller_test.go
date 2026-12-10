@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adevinta/observability-operator/pkg/grafanacloud"
-	"github.com/adevinta/observability-operator/pkg/test_helpers"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
+	"github.com/runetes/observability-operator/pkg/grafanacloud"
+	"github.com/runetes/observability-operator/pkg/test_helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
@@ -222,7 +222,7 @@ func createPrometheusObject(namespace string, name string) *monitoringv1.Prometh
 						LocalObjectReference: corev1.LocalObjectReference{
 							Name: "observability-operator-grafana-cloud-credentials",
 						},
-						Key: "adevintaruntime",
+						Key: "runetesruntime",
 					},
 					Password: corev1.SecretKeySelector{
 						LocalObjectReference: corev1.LocalObjectReference{
@@ -247,7 +247,7 @@ func createPrometheusObject(namespace string, name string) *monitoringv1.Prometh
 func createIngressServiceMonitor() *monitoringv1.ServiceMonitor {
 	return &monitoringv1.ServiceMonitor{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "prometheus-podmonitorNamespace-adevinta-ingress-metrics",
+			Name:      "prometheus-podmonitorNamespace-runetes-ingress-metrics",
 			Namespace: "prometheusesNamespace",
 			Labels: map[string]string{
 				Config.accountLabelKey: "podmonitorNamespace",
@@ -296,7 +296,7 @@ func createIngressServiceMonitor() *monitoringv1.ServiceMonitor {
 			},
 			Selector: metav1.LabelSelector{
 				MatchLabels: map[string]string{
-					"release": "adevinta-ingress-metrics",
+					"release": "runetes-ingress-metrics",
 				},
 			},
 		},
@@ -456,7 +456,7 @@ func TestPodMonitorWithGrafanaCloudStorageCreatesPrometheus(t *testing.T) {
 		}
 		podMonitorNamespace := newNamespace(podmonitor.Namespace)
 		podMonitorNamespace.SetAnnotations(map[string]string{
-			Config.stackNameAnnotationKey: "adevintaruntime",
+			Config.stackNameAnnotationKey: "runetesruntime",
 		})
 		reconciler := newDefaultTestPodMonitorReconciler(
 			t,
@@ -581,7 +581,7 @@ func TestPodMonitorWithCustomRelabelConfigs(t *testing.T) {
 		}
 		podMonitorNamespace := newNamespace(podmonitor.Namespace)
 		podMonitorNamespace.SetAnnotations(map[string]string{
-			Config.stackNameAnnotationKey: "adevintaruntime",
+			Config.stackNameAnnotationKey: "runetesruntime",
 		})
 		reconciler := newDefaultTestPodMonitorReconciler(
 			t,
@@ -631,7 +631,7 @@ func TestPodMonitorWithCustomRelabelConfigs(t *testing.T) {
 		}
 		podMonitorNamespace := newNamespace(podmonitor.Namespace)
 		podMonitorNamespace.SetAnnotations(map[string]string{
-			Config.stackNameAnnotationKey: "adevintaruntime",
+			Config.stackNameAnnotationKey: "runetesruntime",
 		})
 		existingPrometheus := createPrometheusObject("prometheusesNamespace", "podmonitorNamespace")
 		existingPrometheus.Spec.RemoteWrite[0].WriteRelabelConfigs = []monitoringv1.RelabelConfig{
@@ -683,10 +683,10 @@ func TestPodMonitorWithCustomRelabelConfigs(t *testing.T) {
 		}
 		podMonitorNamespace := newNamespace(podmonitor.Namespace)
 		podMonitorNamespace.SetAnnotations(map[string]string{
-			Config.stackNameAnnotationKey: "adevintaruntime",
+			Config.stackNameAnnotationKey: "runetesruntime",
 		})
 
-		// ns.Annotations[stackNameAnnotationKey] = "adevintastack1"
+		// ns.Annotations[stackNameAnnotationKey] = "runetesstack1"
 		reconciler := newDefaultTestPodMonitorReconciler(
 			t,
 			podmonitor, createSecretStub("prometheusesNamespace"),
@@ -719,7 +719,7 @@ func TestPodMonitorWithCustomRelabelConfigs(t *testing.T) {
 		}
 		podMonitorNamespace := newNamespace(podmonitor.Namespace)
 		podMonitorNamespace.SetAnnotations(map[string]string{
-			Config.stackNameAnnotationKey: "adevintaruntime",
+			Config.stackNameAnnotationKey: "runetesruntime",
 		})
 		reconciler := newDefaultTestPodMonitorReconciler(
 			t,
@@ -759,15 +759,15 @@ func TestPodMonitorWithGrafanaCloudStorageAndMultipleStacksCreatesPrometheus(t *
 	grafanaCloudClient := mockGrafanaCloudClient{
 		GetStackFunc: func(tenant string) (*grafanacloud.Stack, error) {
 			switch tenant {
-			case "adevintastack1":
+			case "runetesstack1":
 				return &grafanacloud.Stack{
-					Slug:              "adevintastack1",
+					Slug:              "runetesstack1",
 					MetricsInstanceID: 14111,
 					PromURL:           "https://prometheus-us-west1.grafana.net",
 				}, nil
-			case "adevintastack2":
+			case "runetesstack2":
 				return &grafanacloud.Stack{
-					Slug:              "adevintastack2",
+					Slug:              "runetesstack2",
 					MetricsInstanceID: 14818,
 					PromURL:           "https://prometheus-us-central1.grafana.net",
 				}, nil
@@ -791,7 +791,7 @@ func TestPodMonitorWithGrafanaCloudStorageAndMultipleStacksCreatesPrometheus(t *
 
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintastack1,adevintastack2,stack3",
+		Config.stackNameAnnotationKey: "runetesstack1,runetesstack2,stack3",
 	})
 
 	reconciler := newDefaultTestPodMonitorReconciler(
@@ -822,7 +822,7 @@ func TestPodMonitorWithGrafanaCloudStorageAndMultipleStacksCreatesPrometheus(t *
 					LocalObjectReference: corev1.LocalObjectReference{
 						Name: "observability-operator-grafana-cloud-credentials",
 					},
-					Key: "adevintastack1",
+					Key: "runetesstack1",
 				},
 				Password: corev1.SecretKeySelector{
 					LocalObjectReference: corev1.LocalObjectReference{
@@ -846,7 +846,7 @@ func TestPodMonitorWithGrafanaCloudStorageAndMultipleStacksCreatesPrometheus(t *
 					LocalObjectReference: corev1.LocalObjectReference{
 						Name: "observability-operator-grafana-cloud-credentials",
 					},
-					Key: "adevintastack2",
+					Key: "runetesstack2",
 				},
 				Password: corev1.SecretKeySelector{
 					LocalObjectReference: corev1.LocalObjectReference{
@@ -909,7 +909,7 @@ func TestCreatesPrometheusWithSelectorAndToleration(t *testing.T) {
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 
 	reconciler := newDefaultTestPodMonitorReconciler(
@@ -965,7 +965,7 @@ func TestPodMonitorWithGrafanaCloudStorageDoesNotCreateServiceMonitor(t *testing
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 	reconciler := newDefaultTestPodMonitorReconciler(t, secret, podmonitor, podMonitorNamespace)
 	reconciler.EnableMetricsRemoteWrite = true
@@ -1004,7 +1004,7 @@ func TestPodMonitorWithGrafanaCloudStorageCreatesASecretWithAdditionalScrapingCo
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 	expectedIngressServiceMonitor := createIngressServiceMonitor()
 
@@ -1052,7 +1052,7 @@ func TestPodMonitorWithGrafanaCloudStorageCreatesTwoPrometheusRulesIfNoSampleLim
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 	expectedRules := createPrometheusRulesWithoutSampleLimit()
 
@@ -1097,7 +1097,7 @@ func TestPodMonitorWithGrafanaCloudStorageCreatesThreePrometheusRulesIfSampleLim
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 
 	reconciler := newDefaultTestPodMonitorReconciler(t, secret, podmonitor, podMonitorNamespace)
@@ -1134,7 +1134,7 @@ func TestTwoPodMonitorInTheSameNamespaceOnlyCreateOnePrometheus(t *testing.T) {
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 	podmonitor2 := podmonitor.DeepCopy()
 	podmonitor2.Name = "podmonitorName2"
@@ -1200,7 +1200,7 @@ func TestReconcileHonoursResources(t *testing.T) {
 	}
 	podMonitorNamespace := newNamespace(podmonitor.Namespace)
 	podMonitorNamespace.SetAnnotations(map[string]string{
-		Config.stackNameAnnotationKey: "adevintaruntime",
+		Config.stackNameAnnotationKey: "runetesruntime",
 	})
 
 	prom.Spec.PortName = "wrongPortName"
@@ -1287,7 +1287,7 @@ func TestPodMonitorDeFederateNamespace(t *testing.T) {
 			Name: "podmonitorNamespace",
 			Annotations: map[string]string{
 				Config.storageAnnotationKey:   "grafanacloud",
-				Config.stackNameAnnotationKey: "adevintaruntime",
+				Config.stackNameAnnotationKey: "runetesruntime",
 			},
 		},
 	}
@@ -1352,7 +1352,7 @@ func TestPodMonitorDeFederateNamespace(t *testing.T) {
 						LocalObjectReference: corev1.LocalObjectReference{
 							Name: "observability-operator-grafana-cloud-credentials",
 						},
-						Key: "adevintaruntime",
+						Key: "runetesruntime",
 					},
 					Password: corev1.SecretKeySelector{
 						LocalObjectReference: corev1.LocalObjectReference{

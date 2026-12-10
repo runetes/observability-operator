@@ -20,7 +20,7 @@ kind: Namespace
 metadata:
   annotations:
     # Ommitted for brevity
-+   metrics.monitoring.adevinta.com/remote-write={namespace}/{secret-name}
++   metrics.monitoring.runetes.dev/remote-write={namespace}/{secret-name}
 ```
 
 In the above example, `{secret-name}` is a reference to a [Secret][k8s-secret] created in the cluster.
@@ -36,7 +36,7 @@ kind: Secret
 metadata:
     name: my-remote-write-secret
     annotations:
-       monitor.adevinta.com/referenced-secrets: my-secret,my-secret-2
+       monitor.runetes.dev/referenced-secrets: my-secret,my-secret-2
 stringData:
    remote-write: |
       url: https://my-remote-write

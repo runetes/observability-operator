@@ -68,7 +68,7 @@ func TestNamespaceControllerCreatesAlloyTracesCollector(t *testing.T) {
 		{
 			name: "Alloy traces collector objects, are created, when there are workloads in the tenant namespace",
 			annotations: map[string]string{
-				Config.stackNameAnnotationKey: "adevintaobs",
+				Config.stackNameAnnotationKey: "runetesobs",
 				Config.tracesAnnotationKey:    "enabled",
 			},
 		},
@@ -150,27 +150,27 @@ func TestNamespaceControllerDoesNotCreateAlloyTracesCollector(t *testing.T) {
 		{
 			name: "Alloy traces collector objects, are not created, when traces annotation value is different than enabled",
 			tenantNsAnnotations: map[string]string{
-				Config.stackNameAnnotationKey: "adevintaobs",
+				Config.stackNameAnnotationKey: "runetesobs",
 				Config.tracesAnnotationKey:    "disabled",
 			},
 		},
 		{
 			name: "Alloy traces collector objects, are not created, when the traces annotation is missing",
 			tenantNsAnnotations: map[string]string{
-				Config.stackNameAnnotationKey: "adevintaobs",
+				Config.stackNameAnnotationKey: "runetesobs",
 			},
 		},
 		{
 			name: "Alloy traces collector objects, are not created, when there are no workloads",
 			tenantNsAnnotations: map[string]string{
-				Config.stackNameAnnotationKey: "adevintaobs",
+				Config.stackNameAnnotationKey: "runetesobs",
 				Config.tracesAnnotationKey:    "enabled",
 			},
 		},
 		{
 			name: "Alloy traces collector objects, are not created, when the only workloads are ignored",
 			tenantNsAnnotations: map[string]string{
-				Config.stackNameAnnotationKey: "adevintaobs",
+				Config.stackNameAnnotationKey: "runetesobs",
 				Config.tracesAnnotationKey:    "enabled",
 			},
 			pod: createIgnoredTenantPod(ns.Name, ignoreAppName),
@@ -245,7 +245,7 @@ func TestNamespaceControllerAlloyConfiguration(t *testing.T) {
 		{
 			name: "Alloy traces collector configmap, and secret, have the correct data for the Alloy config. The configmap must have a Grafana stack related to the annotation",
 			annotations: map[string]string{
-				Config.stackNameAnnotationKey: "adevintadummy",
+				Config.stackNameAnnotationKey: "runetesdummy",
 				Config.tracesAnnotationKey:    "enabled",
 			},
 			labels: map[string]string{
@@ -259,15 +259,15 @@ func TestNamespaceControllerAlloyConfiguration(t *testing.T) {
 				"app.kubernetes.io/version":    "v1.2.1",
 			},
 			mockgc: mockGrafanaResponses{
-				URL: "https://test-otlp-endpoint-adevintadummy.com",
+				URL: "https://test-otlp-endpoint-runetesdummy.com",
 			},
-			expectedConfigMapData: []string{"https://test-otlp-endpoint-adevintadummy.com/otlp"},
+			expectedConfigMapData: []string{"https://test-otlp-endpoint-runetesdummy.com/otlp"},
 		},
 		{
 			name: "Alloy traces collector configmap, and secret, must have the correct data for the Alloy config. The configmap should be configured with a Grafana stack despite not having an annotation",
 			annotations: map[string]string{
 				Config.tracesAnnotationKey:    "enabled",
-				Config.stackNameAnnotationKey: "adevintatest",
+				Config.stackNameAnnotationKey: "runetestest",
 			},
 			objectLabels: map[string]string{
 				"app.kubernetes.io/name":       "alloy-team-test-dev",
@@ -275,15 +275,15 @@ func TestNamespaceControllerAlloyConfiguration(t *testing.T) {
 				"app.kubernetes.io/version":    "v1.2.1",
 			},
 			mockgc: mockGrafanaResponses{
-				URL: "https://test-otlp-endpoint-adevintateamtest.com",
+				URL: "https://test-otlp-endpoint-runetesteamtest.com",
 			},
-			expectedConfigMapData: []string{"https://test-otlp-endpoint-adevintateamtest.com/otlp"},
+			expectedConfigMapData: []string{"https://test-otlp-endpoint-runetesteamtest.com/otlp"},
 		},
 		{
 			name: "Alloy traces collector configmap, must have custom resource attributes processor with k8s.cluster.name and k8s.namespace.name",
 			annotations: map[string]string{
 				Config.tracesAnnotationKey:    "enabled",
-				Config.stackNameAnnotationKey: "adevintatest",
+				Config.stackNameAnnotationKey: "runetestest",
 			},
 			objectLabels: map[string]string{
 				"app.kubernetes.io/name":       "alloy-team-test-dev",
@@ -291,7 +291,7 @@ func TestNamespaceControllerAlloyConfiguration(t *testing.T) {
 				"app.kubernetes.io/version":    "v1.2.1",
 			},
 			mockgc: mockGrafanaResponses{
-				URL: "https://test-otlp-endpoint-adevintadummy.com",
+				URL: "https://test-otlp-endpoint-runetesdummy.com",
 			},
 			expectedConfigMapData: []string{
 				"otelcol.processor.transform",
@@ -351,7 +351,7 @@ func TestNamespaceCollectorUpdatesObjectMeta(t *testing.T) {
 	ns := newNamespace("my-namespace-dev")
 
 	ns.Annotations = map[string]string{
-		Config.stackNameAnnotationKey: "adevintaobs",
+		Config.stackNameAnnotationKey: "runetesobs",
 		Config.tracesAnnotationKey:    "enabled",
 	}
 
@@ -411,7 +411,7 @@ func TestNamespaceCollectorUpdatesObjectMeta(t *testing.T) {
 		existingNs := &corev1.Namespace{}
 		err = reconciler.Client.Get(context.Background(), types.NamespacedName{Name: ns.Name}, existingNs)
 		require.NoError(t, err)
-		existingNs.Annotations[Config.stackNameAnnotationKey] = "adevintaotherstack"
+		existingNs.Annotations[Config.stackNameAnnotationKey] = "runetesotherstack"
 		err = reconciler.Client.Update(context.Background(), existingNs)
 		require.NoError(t, err)
 
@@ -459,7 +459,7 @@ func TestTracesCollectorReconcileDisableTenantIfTracesAnnotationChange(t *testin
 	ns := newNamespace("my-namespace-dev")
 
 	ns.Annotations = map[string]string{
-		Config.stackNameAnnotationKey: "adevintaobs",
+		Config.stackNameAnnotationKey: "runetesobs",
 		Config.tracesAnnotationKey:    "enabled",
 	}
 
@@ -547,7 +547,7 @@ func TestTracesCollectorDeploymentIsAnnotatedForObservability(t *testing.T) {
 	ns := newNamespace("my-namespace-dev")
 
 	ns.Annotations = map[string]string{
-		Config.stackNameAnnotationKey: "adevintaobs",
+		Config.stackNameAnnotationKey: "runetesobs",
 		Config.tracesAnnotationKey:    "enabled",
 	}
 

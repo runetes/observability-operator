@@ -1,6 +1,6 @@
 package controllers
 
-import "github.com/adevinta/observability-operator/pkg/grafanacloud"
+import "github.com/runetes/observability-operator/pkg/grafanacloud"
 
 type GrafanaCloudClient interface {
 	GetStack(tenant string) (*grafanacloud.Stack, error)

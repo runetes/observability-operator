@@ -4,7 +4,7 @@
 > Administrators can modify the domain of the cluster, which will affect the domain used by label and annotation keys.
 > If the cluster's domain is `example.com` the labels and annotations will match it, e.g. `grafanacloud.example.com/stack-name`.
 >
-> In this document we'll use `adevinta.com` as the cluster domain.
+> In this document we'll use `runetes.dev` as the cluster domain.
 
 ## Overview
 
@@ -19,16 +19,16 @@ To start using traces, users need to:
 
 ## Configuring your namespaces
 
-Your namespaces must have the `grafanacloud.adevinta.com/stack-name` annotation which specifies the Grafana Cloud
+Your namespaces must have the `grafanacloud.runetes.dev/stack-name` annotation which specifies the Grafana Cloud
 stack that your namespaces will use for sending metrics, logs and traces.
 
-In addition to the `grafanacloud.adevinta.com/stack-name`, add the `grafanacloud.adevinta.com/traces` annotation to enable tracing:
+In addition to the `grafanacloud.runetes.dev/stack-name`, add the `grafanacloud.runetes.dev/traces` annotation to enable tracing:
 
 ```yaml
 metadata:
   annotations:
-    grafanacloud.adevinta.com/stack-name: "{my-grafana-cloud-stack-name}"
-    grafanacloud.adevinta.com/traces: "enabled"
+    grafanacloud.runetes.dev/stack-name: "{my-grafana-cloud-stack-name}"
+    grafanacloud.runetes.dev/traces: "enabled"
 ```
 
 This will setup a dedicated OTel Collector for each configured namespace.
@@ -103,10 +103,10 @@ You can delete your dedicated OTel Collector at any time by annotating your name
 ```yaml
 metadata:
   annotations:
-    grafanacloud.adevinta.com//traces: "disabled"
+    grafanacloud.runetes.dev//traces: "disabled"
 ```
 
-Or simply removing the whole `grafanacloud.adevinta.com/traces` annotation.
+Or simply removing the whole `grafanacloud.runetes.dev/traces` annotation.
 
 Before deleting your OTel Collector make sure your app instrumenation is no longer sending traces to the collector, otherwise your
 app will error out when trying to send spans.
