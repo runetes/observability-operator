@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>observability-operator: per-namespace Prometheus, OTel collectors and log routing</title>
+  <meta name="description" content="A Kubernetes operator that creates PodMonitors, a Prometheus per namespace, Grafana Alloy trace collectors and fluentd Loki rules from namespace annotations.">
+  <meta name="theme-color" content="#1f9f74">
+  <link rel="canonical" href="https://observability-operator.runetes.dev/">
+  <link rel="icon" href="https://runetes.dev/assets/rune.svg" type="image/svg+xml">
+  <link rel="preload" href="https://runetes.dev/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://runetes.dev/assets/fonts.css">
+  <link rel="stylesheet" href="https://runetes.dev/assets/style.css">
+  <link rel="stylesheet" href="https://runetes.dev/assets/docs.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="observability-operator: per-namespace Prometheus, OTel collectors and log routing">
+  <meta property="og:description" content="Namespace annotations in, Prometheus, trace collectors and log routing out. For multi-tenant clusters that send to Grafana Cloud.">
+  <meta property="og:url" content="https://observability-operator.runetes.dev/">
+  <meta property="og:image" content="https://runetes.dev/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://runetes.dev/" aria-label="Runetes home">
+        <img src="https://runetes.dev/assets/rune.svg" alt="" width="24" height="24">
+        Runetes
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="https://runetes.dev/#writing">Writing</a>
+        <a href="https://runetes.dev/#open-source">Open source</a>
+      </nav>
+      <a class="button small" href="https://github.com/runetes/observability-operator">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="docs-hero">
+      <div class="wrap">
+        <div>
+          <h1>observability-operator</h1>
+          <p class="lede">A Kubernetes operator for platform teams whose tenants send telemetry to Grafana Cloud. Tenants annotate namespaces and pods; the operator creates the Prometheus, trace collector and log routing for each namespace.</p>
+          <div class="actions">
+            <a class="button primary" href="#start">Get started</a>
+            <a class="button" href="https://github.com/runetes/observability-operator">View the source</a>
+          </div>
+          <p class="origin">A community fork of <a href="https://github.com/adevinta/observability-operator">adevinta/observability-operator</a>, maintained by Runetes. MIT license.</p>
+        </div>
+        <figure class="terminal">
+          <figcaption>what a tenant writes</figcaption>
+<pre>kind: Namespace
+metadata:
+  name: team-a
+  annotations:
+    grafanacloud.example.com/stack-name: mystack
+    grafanacloud.example.com/traces: enabled
+---
+<span class="note"># on a Deployment's pod template</span>
+annotations:
+  prometheus.io/scrape: "true"</pre>
+        </figure>
+      </div>
+    </section>
+
+    <div class="wrap docs">
+      <nav class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#why">Why it exists</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#start">Get started</a></li>
+          <li><a href="#tenant">Onboard a tenant</a></li>
+          <li><a href="#configure">Configure</a></li>
+          <li><a href="#operate">Operate</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#develop">Develop</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <section id="why">
+          <h2>Why it exists</h2>
+          <p>In a shared cluster, each team wants its metrics, logs and traces in its own Grafana Cloud stack. Doing that by hand means a PodMonitor per workload, a Prometheus with the right remote write per team, a trace collector per team and a log routing rule per namespace.</p>
+          <p>This operator derives all of it from the <code>prometheus.io/*</code> annotations workloads often carry already, plus one namespace annotation naming the destination stack. It collects from tenant workloads, not from the cluster as a whole.</p>
+        </section>
+
+        <section id="how">
+          <h2>How it works</h2>
+          <ol class="steps">
+            <li><strong>A pod appears.</strong> The operator walks up to the Deployment, StatefulSet, DaemonSet or Argo Rollout that owns it. If the pod template has <code>prometheus.io/scrape: "true"</code>, it creates a PodMonitor named after that workload. Pods without an owner are skipped.</li>
+            <li><strong>The PodMonitor is reconciled.</strong> The operator creates a Prometheus object for the namespace, in the Prometheus namespace (<code>platform-services</code> by default), with 30 minutes of retention and a remote write to each stack the namespace names. Prometheus Operator turns that object into pods.</li>
+            <li><strong>Tracing is enabled.</strong> For an annotated namespace with at least one pod, the operator creates a Grafana Alloy Deployment, Service and NetworkPolicy in the traces namespace. Alloy keeps every trace with an error and 10% of the others, then sends them over OTLP to the stack.</li>
+            <li><strong>Log routing is rebuilt.</strong> If you configured a ConfigMap for it, the operator renders fluentd <code>match</code> blocks that ship each namespace's logs to the Loki of its stacks. Your fluentd has to include that file.</li>
+            <li><strong>Stacks change.</strong> Every 5 minutes the operator lists the stacks of your organization and reconciles the namespaces that name a new or deleted one.</li>
+          </ol>
+        </section>
+
+        <section id="start">
+          <h2>Get started</h2>
+          <p>You need:</p>
+          <ul>
+            <li>A cluster with the <a href="https://github.com/prometheus-operator/prometheus-operator">Prometheus Operator</a> CRDs and controller.</li>
+            <li>The <a href="https://github.com/kubernetes/autoscaler">Vertical Pod Autoscaler</a> CRDs, even if you leave VPA support off.</li>
+            <li>A Grafana Cloud organization with at least one stack.</li>
+            <li>Two Grafana Cloud tokens: one that can list your stacks, read their connections and write metrics, and one that can write traces.</li>
+            <li>Docker, Helm and a registry your cluster can pull from.</li>
+          </ul>
+
+          <h3>Build the image</h3>
+          <p>There is no image or chart you can pull anonymously, so build both from a clone.</p>
+<pre><code><span class="prompt">$ </span>git clone https://github.com/runetes/observability-operator
+<span class="prompt">$ </span>cd observability-operator
+<span class="prompt">$ </span>docker buildx build --platform linux/amd64,linux/arm64 \
+    -t registry.example.com/observability-operator:dev --push .</code></pre>
+
+          <h3>Edit two lines of the chart</h3>
+          <p>The chart has no value for your Grafana Cloud organization, and the operator defaults to <code>runetes</code>. In <code>helm-chart/observability-operator/templates/deployment.yaml</code>, add this under <code>args:</code> with your organization slug:</p>
+<pre><code>          - -grafana-cloud-organization-name=my-org</code></pre>
+          <p>The chart's ClusterRole also lacks <code>watch</code> on namespaces. In <code>templates/rbac.yaml</code>, change the <code>namespaces</code> rule to:</p>
+<pre><code>  verbs: ["get", "list", "watch"]</code></pre>
+
+          <h3>Create namespaces and secrets</h3>
+          <p>The operator reads its tokens from its own namespace. Prometheus reads the metrics token from the Prometheus namespace, so that secret exists twice.</p>
+<pre><code><span class="prompt">$ </span>kubectl create namespace observability-operator
+<span class="prompt">$ </span>kubectl create namespace platform-services
+<span class="prompt">$ </span>kubectl create namespace observability
+<span class="prompt">$ </span>kubectl -n observability-operator create secret generic \
+    observability-operator-grafana-cloud-credentials \
+    --from-literal=grafana-cloud-api-key="$GRAFANA_CLOUD_TOKEN" \
+    --from-literal=grafana-cloud-traces-token="$GRAFANA_CLOUD_TRACES_TOKEN"
+<span class="prompt">$ </span>kubectl -n platform-services create secret generic \
+    observability-operator-grafana-cloud-credentials \
+    --from-literal=grafana-cloud-api-key="$GRAFANA_CLOUD_TOKEN"</code></pre>
+
+          <h3>Install</h3>
+          <p>Save this as <code>my-values.yaml</code>. <code>clusterDomain</code> is the prefix of every label and annotation key the operator reads; this page uses <code>example.com</code>.</p>
+<pre><code>image:
+  registry: registry.example.com
+  repository: observability-operator
+  tag: dev
+clusterName: prod-eu
+region: eu-west-1
+clusterDomain: example.com
+roleARN: ""
+filtering:
+  <span class="note"># Not optional today, see Limits.</span>
+  excludeLabels: [none-excluded]
+  excludeNamespaces: [observability]
+prometheus:
+  extraScrapingConfiguration:
+    monitoringTarget:
+      <span class="note"># Also required today, see Limits.</span>
+      name: cluster-ingress-prometheus-metrics</code></pre>
+<pre><code><span class="prompt">$ </span>helm upgrade --install observability-operator \
+    ./helm-chart/observability-operator \
+    -n observability-operator -f my-values.yaml
+<span class="prompt">$ </span>kubectl -n observability-operator logs -f \
+    deploy/observability-operator</code></pre>
+        </section>
+
+        <section id="tenant">
+          <h2>Onboard a tenant</h2>
+          <p>The namespace names its stack by slug. Separate several stacks with commas to send to each of them.</p>
+<pre><code>apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-a
+  labels:
+    name: team-a
+  annotations:
+    grafanacloud.example.com/stack-name: mystack
+    grafanacloud.example.com/traces: enabled</code></pre>
+          <p>The workload asks to be scraped, and points its OpenTelemetry SDK at the namespace's collector:</p>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: team-a
+  labels: {app: api}
+spec:
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+      - name: api
+        image: registry.example.com/api:1.0
+        ports:
+        - containerPort: 8080
+        env:
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://otelcol-team-a.observability.svc.cluster.local:4318</code></pre>
+          <p>Check what the operator created:</p>
+<pre><code><span class="prompt">$ </span>kubectl -n team-a get podmonitor api
+<span class="prompt">$ </span>kubectl -n platform-services get prometheus team-a
+<span class="prompt">$ </span>kubectl -n observability get deploy,svc,networkpolicy</code></pre>
+          <p>You should see the PodMonitor, the Prometheus, and objects named <code>alloy-team-a</code> and <code>otelcol-team-a</code>. The collector listens for OTLP/gRPC on 4317 and OTLP/HTTP on 4318. Then query <code>up{account="team-a"}</code> in your stack.</p>
+
+          <h3>Send metrics somewhere else</h3>
+          <p>A namespace can replace Grafana Cloud with any remote write endpoint. Annotate it:</p>
+<pre><code>metadata:
+  annotations:
+    monitor.example.com/storage: custom
+    metrics.monitoring.example.com/remote-write: my-remote-write</code></pre>
+          <p>The annotation names a Secret as <code>name</code> or <code>namespace/name</code>. Its <code>remote-write</code> entry is a Prometheus Operator <code>RemoteWriteSpec</code>. Secrets used for basic auth must be listed in the annotation so the operator copies them next to Prometheus.</p>
+<pre><code>apiVersion: v1
+kind: Secret
+metadata:
+  name: my-remote-write
+  namespace: team-a
+  annotations:
+    monitoring.example.com/referenced-secrets: rw-auth
+stringData:
+  remote-write: |
+    url: https://metrics.example.com/api/v1/write
+    basicAuth:
+      username: {name: rw-auth, key: username}
+      password: {name: rw-auth, key: password}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rw-auth
+  namespace: team-a
+stringData:
+  username: team-a
+  password: change-me</code></pre>
+
+          <h3>Filter series and set alerting</h3>
+          <p>A ConfigMap named <code>custom-relabel-configs</code> in the tenant namespace adds write relabel rules to the Grafana Cloud remote write. Write the keys in lowercase: <code>sourcelabels</code> and <code>targetlabel</code>. The camel case spelling is ignored without an error.</p>
+<pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: custom-relabel-configs
+  namespace: team-a
+data:
+  relabel-configs: |
+    - action: drop
+      sourcelabels: [__name__]
+      regex: go_.*</code></pre>
+          <p>To send alerts to an Alertmanager, point the <code>monitor.example.com/alert-manager</code> namespace annotation at a ConfigMap (<code>name</code> or <code>namespace/name</code>) like this one:</p>
+<pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanagers
+  namespace: team-a
+data:
+  alert-manager: |
+    - namespace: monitoring
+      name: alertmanager-operated
+      port: web</code></pre>
+          <p>The tenant Prometheus loads PrometheusRules from namespaces labelled <code>name: &lt;namespace&gt;</code>, hence the label on <code>team-a</code> above. It also picks up PodMonitors and ServiceMonitors from any namespace that carry <code>monitor.example.com/account: team-a</code>.</p>
+
+          <h3>Route logs to Loki</h3>
+          <p>Set the target ConfigMap in your values. Without it the operator does nothing for logs.</p>
+<pre><code>grafanacloud:
+  configmap:
+    namespace: platform-services
+    name: grafana-cloud-fluentd-config
+    lokikey: loki</code></pre>
+          <p>Your fluentd (the templates target <a href="https://github.com/vmware/kube-fluentd-operator">Kube Fluentd Operator</a>) must then:</p>
+          <ul>
+            <li>mount the <code>loki</code> key of that ConfigMap and <code>@include</code> it;</li>
+            <li>have the Loki output plugin and a <code>LOKI_PASSWORD</code> environment variable holding a token that can write logs;</li>
+            <li>tag container logs <code>loki.kube.&lt;namespace&gt;...</code>, and access logs <code>kube.&lt;namespace&gt;....access-log</code>.</li>
+          </ul>
+          <p>Namespaces ending in <code>-dev</code>, <code>-pre</code> or <code>-pro</code> get a matching <code>environment</code> label. A namespace opts out with the <em>label</em> <code>grafanacloud.example.com/logs: disabled</code>.</p>
+        </section>
+
+        <section id="configure">
+          <h2>Configure</h2>
+          <p>Keys below show the <code>example.com</code> domain. Without <code>-cluster-domain</code> the operator uses <code>runetes.dev</code>.</p>
+
+          <h3>Namespace annotations and labels</h3>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>grafanacloud.example.com/stack-name</code></td><td>Annotation. Comma separated stack slugs. Required for Grafana Cloud metrics, logs and traces.</td></tr>
+                <tr><td><code>grafanacloud.example.com/traces</code></td><td>Annotation. <code>enabled</code> creates the collector; any other value removes it.</td></tr>
+                <tr><td><code>grafanacloud.example.com/logs</code></td><td>Label. <code>disabled</code> leaves the namespace out of the fluentd rules.</td></tr>
+                <tr><td><code>monitor.example.com/storage</code></td><td>Annotation. Comma separated; default <code>grafanacloud</code>. A value without <code>grafanacloud</code> creates a Prometheus with no Grafana Cloud remote write.</td></tr>
+                <tr><td><code>metrics.monitoring.example.com/remote-write</code></td><td>Annotation. Secret holding a custom remote write. Replaces the Grafana Cloud one.</td></tr>
+                <tr><td><code>monitor.example.com/alert-manager</code></td><td>Annotation. ConfigMap listing Alertmanager endpoints.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Pod template annotations</h3>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Annotation</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>prometheus.io/scrape</code></td><td><code>"true"</code> is required for scraping.</td></tr>
+                <tr><td><code>prometheus.io/port</code></td><td>Replaces the port of the discovered address. By default each declared container port is scraped.</td></tr>
+                <tr><td><code>prometheus.io/path</code></td><td>Metrics path, default <code>/metrics</code>.</td></tr>
+                <tr><td><code>prometheus.io/param_&lt;name&gt;</code></td><td>Adds a query parameter to the scrape.</td></tr>
+                <tr><td><code>monitor.example.com/pod-sample-limit</code></td><td>Sample limit per scrape, default 4500. A scrape above it fails.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Operator flags and environment</h3>
+          <p><code>GRAFANA_CLOUD_TOKEN</code> and <code>GRAFANA_CLOUD_TRACES_TOKEN</code> are both required, even if you use no traces. <code>-cluster-name</code> and <code>-cluster-region</code> are required too.</p>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Flag</th><th scope="col">Default and meaning</th></tr></thead>
+              <tbody>
+                <tr><td><code>-cluster-name</code></td><td>Required. <code>cluster</code> label on telemetry.</td></tr>
+                <tr><td><code>-cluster-region</code></td><td>Required. <code>region</code> label on telemetry.</td></tr>
+                <tr><td><code>-cluster-domain</code></td><td><code>runetes.dev</code>. Prefix of label and annotation keys.</td></tr>
+                <tr><td><code>-grafana-cloud-organization-name</code></td><td><code>runetes</code>. Organization whose stacks are destinations.</td></tr>
+                <tr><td><code>-grafana-cloud-metrics-credentials</code></td><td>Empty. Secret in the Prometheus namespace with the key <code>grafana-cloud-api-key</code>.</td></tr>
+                <tr><td><code>-grafana-cloud-client-use-cache</code></td><td><code>false</code>. Cache stack lookups.</td></tr>
+                <tr><td><code>-grafana-cloud-stack-reconcile-period</code></td><td><code>5m0s</code>. How often to list stacks.</td></tr>
+                <tr><td><code>-metrics-remote-write-to-grafana-cloud</code></td><td><code>true</code>.</td></tr>
+                <tr><td><code>-prometheus-namespace</code></td><td><code>platform-services</code>.</td></tr>
+                <tr><td><code>-prometheus-docker-image</code></td><td>Empty. Image for tenant Prometheus.</td></tr>
+                <tr><td><code>-prometheus-docker-tag</code></td><td>Empty. Prometheus version.</td></tr>
+                <tr><td><code>-prometheus-service-account-name</code></td><td><code>prometheus-tenant</code>.</td></tr>
+                <tr><td><code>-prometheus-node-selector-target</code></td><td>Empty. A key used as node selector and <code>NoSchedule</code> toleration, value <code>true</code>.</td></tr>
+                <tr><td><code>-prometheus-pod-priority-classname</code></td><td>Empty.</td></tr>
+                <tr><td><code>-prometheus-extra-external-labels</code></td><td>Empty. <code>key1:value1,key2:value2</code>; values cannot contain a colon.</td></tr>
+                <tr><td><code>-prometheus-monitoring-target-name</code></td><td>Empty, but set it (see Limits). Suffix of the extra scrape config Secret, which federates from Services in the Prometheus namespace whose <code>release</code> label ends in <code>-ingress-metrics</code> or <code>-cluster-metrics</code>.</td></tr>
+                <tr><td><code>-traces-namespace</code></td><td><code>observability</code>.</td></tr>
+                <tr><td><code>-logs-fluentd-loki-configmap-namespace</code></td><td>Empty. Set the three <code>logs-</code> flags together or not at all.</td></tr>
+                <tr><td><code>-logs-fluentd-loki-configmap-name</code></td><td>Empty.</td></tr>
+                <tr><td><code>-logs-fluentd-loki-configmap-key</code></td><td>Empty.</td></tr>
+                <tr><td><code>-exclude-apps-label</code></td><td>Empty, but set it (see Limits). Comma separated <code>app</code> label values to skip.</td></tr>
+                <tr><td><code>-exclude-namespaces-name</code></td><td>Empty. Comma separated namespace names to skip.</td></tr>
+                <tr><td><code>-exclude-workload-selector</code></td><td>Empty. Label selector; matching workloads are skipped.</td></tr>
+                <tr><td><code>-exclude-namespace-selector</code></td><td>Empty. Label selector; matching namespaces are skipped.</td></tr>
+                <tr><td><code>-enable-vpa</code></td><td><code>false</code>. VPA objects for tenant Prometheus and Alloy.</td></tr>
+                <tr><td><code>-enable-leader-election</code></td><td><code>false</code>.</td></tr>
+                <tr><td><code>-metrics-addr</code></td><td><code>:8080</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Chart values</h3>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Value</th><th scope="col">Default</th></tr></thead>
+              <tbody>
+                <tr><td><code>image.registry</code>, <code>.repository</code>, <code>.tag</code></td><td><code>ghcr.io</code>, <code>runetes/observability-operator</code>, <code>latest</code></td></tr>
+                <tr><td><code>clusterName</code>, <code>clusterDomain</code></td><td><code>CHANGEME</code></td></tr>
+                <tr><td><code>region</code></td><td><code>eu-west-1</code></td></tr>
+                <tr><td><code>roleARN</code></td><td><code>CHANGEME</code>. Only sets the <code>iam.amazonaws.com/role</code> pod annotation; set <code>""</code> to omit it.</td></tr>
+                <tr><td><code>enableGrafanaCloud</code></td><td><code>true</code></td></tr>
+                <tr><td><code>enableVpa</code></td><td><code>false</code></td></tr>
+                <tr><td><code>enableSelfVpa</code></td><td><code>true</code>, a VPA for the operator itself</td></tr>
+                <tr><td><code>prometheusDockerImage.*</code></td><td><code>quay.io/prometheus/prometheus:v2.43.0</code></td></tr>
+                <tr><td><code>prometheusNodeSelectorTarget</code></td><td>unset</td></tr>
+                <tr><td><code>prometheus.serviceAccount.name</code></td><td><code>prometheus-tenant</code>. The chart creates and binds only that name.</td></tr>
+                <tr><td><code>prometheus.priorityClassName</code>, <code>.externalLabels</code></td><td>unset</td></tr>
+                <tr><td><code>prometheus.extraScrapingConfiguration.monitoringTarget.name</code></td><td>unset</td></tr>
+                <tr><td><code>namespaces.prometheusNamespace.name</code></td><td><code>platform-services</code></td></tr>
+                <tr><td><code>namespaces.tracesNamespace.name</code></td><td><code>observability</code></td></tr>
+                <tr><td><code>filtering.excludeLabels</code>, <code>.excludeNamespaces</code></td><td><code>[]</code></td></tr>
+                <tr><td><code>exclusionLabelSelectors.workload</code>, <code>.namespace</code></td><td><code>[]</code>. Entries are joined with commas, so all must match.</td></tr>
+                <tr><td><code>grafanacloud.configmap</code></td><td><code>{}</code>; keys <code>namespace</code>, <code>name</code>, <code>lokikey</code></td></tr>
+                <tr><td><code>grafanacloud.client.useCache</code></td><td><code>false</code></td></tr>
+                <tr><td><code>credentials.*</code></td><td>Secret <code>observability-operator-grafana-cloud-credentials</code></td></tr>
+                <tr><td><code>replicaCount</code></td><td><code>1</code></td></tr>
+                <tr><td><code>resources</code></td><td>100m CPU and 128Mi, requests equal to limits</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="operate">
+          <h2>Operate</h2>
+          <p>Logs are JSON at info level; the level is fixed. Metrics are on port 8080, with the controller-runtime defaults and two counters:</p>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Metric</th><th scope="col">Labels</th></tr></thead>
+              <tbody>
+                <tr><td><code>podmonitor_errors</code></td><td><code>name</code>, <code>namespace</code></td></tr>
+                <tr><td><code>prometheus_errors</code></td><td><code>name</code>, <code>namespace</code>, <code>kind</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code><span class="prompt">$ </span>kubectl -n observability-operator port-forward \
+    deploy/observability-operator 8080
+<span class="prompt">$ </span>curl -s localhost:8080/metrics | grep _errors</code></pre>
+          <p>The chart creates no Service for the operator and no health probes.</p>
+
+          <h3>When something is wrong</h3>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">You see</th><th scope="col">Cause</th></tr></thead>
+              <tbody>
+                <tr><td>Exit with <code>missing GRAFANA_CLOUD_TOKEN env variable</code></td><td>A token variable is not set.</td></tr>
+                <tr><td>Exit with <code>unable to create grafana stacks reconciler</code></td><td>Listing stacks failed: check the token and the organization slug.</td></tr>
+                <tr><td>Exit after <code>The secret is needed to configure the remote write</code></td><td>The credentials Secret is missing from the Prometheus namespace.</td></tr>
+                <tr><td><code>the annotation .../stack-name is not set</code></td><td>A namespace has scraped pods but names no stack.</td></tr>
+                <tr><td>An invalid Secret name ending in <code>-</code></td><td><code>-prometheus-monitoring-target-name</code> is empty.</td></tr>
+                <tr><td><code>no matches for kind "VerticalPodAutoscaler"</code></td><td>The VPA CRDs are not installed.</td></tr>
+                <tr><td><code>namespaces is forbidden</code> on watch</td><td>The ClusterRole edit above is missing.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Uninstall</h3>
+          <p>The operator puts the finalizer <code>finalizer.podmonitor.example.com</code> on every PodMonitor in the cluster, including ones it did not create. Once it is gone, deleting any of them hangs until you remove the finalizer:</p>
+<pre><code><span class="prompt">$ </span>kubectl -n team-a patch podmonitor api --type=merge \
+    -p '{"metadata":{"finalizers":null}}'</code></pre>
+          <p>That patch removes all finalizers on the object, so check what else is listed first.</p>
+        </section>
+
+        <section id="limits">
+          <h2>Limits</h2>
+          <h3>Defaults that break collection</h3>
+          <ul>
+            <li>With <code>-exclude-apps-label</code> empty, workloads without an <code>app</code> label are not scraped and no trace collector is ever created. Set it to a value no <code>app</code> label contains.</li>
+            <li>For traces, that exclusion is a substring match: excluding <code>api</code> also ignores <code>api-gateway</code> pods.</li>
+            <li>With <code>-prometheus-monitoring-target-name</code> empty, the operator tries to create a Secret with an invalid name and stops that reconciliation before the recording rules and VPA.</li>
+          </ul>
+          <h3>Behaviour to plan for</h3>
+          <ul>
+            <li>A PodMonitor you wrote with the same name as a scraped workload is overwritten.</li>
+            <li>The <code>grafanacloud.example.com/metrics: disabled</code> label does not stop scraping. Use an exclusion flag instead.</li>
+            <li>Deleting <code>custom-relabel-configs</code> leaves its rules on the existing Prometheus.</li>
+            <li>With a storage other than <code>grafanacloud</code>, deleting one PodMonitor can delete the namespace's Prometheus until another PodMonitor is reconciled.</li>
+            <li>The remote write and Alertmanager annotations accept objects from other namespaces. Restrict who can annotate namespaces.</li>
+            <li>The collector's NetworkPolicy admits only its tenant namespace, so a Prometheus elsewhere cannot scrape the collector. Collectors still carry scrape annotations, hence <code>excludeNamespaces</code> above.</li>
+            <li>The collector image (<code>grafana/alloy:v1.2.1</code>), its resources and the sampling policy are compiled in. Traces only go to Grafana Cloud.</li>
+            <li>Run one replica. The chart does not enable leader election, and its RBAC grants no access to Leases.</li>
+            <li>Network access from the Prometheus namespace to tenant pods is yours to provide.</li>
+          </ul>
+        </section>
+
+        <section id="develop">
+          <h2>Develop</h2>
+<pre><code><span class="prompt">$ </span>go test ./...
+<span class="prompt">$ </span>go build ./cmd/observability-operator
+<span class="prompt">$ </span>helm template ./helm-chart/observability-operator</code></pre>
+          <p>CI also checks the generated Alloy configuration with the Alloy binary; see the <code>alloy_lint</code> job in <a href="https://github.com/runetes/observability-operator/blob/main/.github/workflows/test.yaml">test.yaml</a>. The reconcilers are in <code>pkg/controllers</code>, the Grafana Cloud client and the fluentd template in <code>pkg/grafanacloud</code>.</p>
+          <p>To run the operator against your current kubeconfig context, with fake tokens if you do not need Grafana Cloud:</p>
+<pre><code><span class="prompt">$ </span>GRAFANA_CLOUD_TOKEN=x GRAFANA_CLOUD_TRACES_TOKEN=x \
+    go run ./cmd/observability-operator \
+    -cluster-name=dev -cluster-region=eu-west-1</code></pre>
+          <p>With a fake token it exits when it lists stacks, so use a real read-only one to go further. Read <a href="https://github.com/runetes/observability-operator/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> before opening a pull request.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <img src="https://runetes.dev/assets/rune.svg" alt="" width="32" height="32">
+        <p>Runetes comes from <b>ᚱ</b> Raidho, the rune of the journey, and <i>-netes</i>, for the platforms we ran.</p>
+      </div>
+      <ul>
+        <li><a href="https://runetes.dev/">runetes.dev</a></li>
+        <li><a href="https://github.com/runetes/observability-operator/issues">Report an issue</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

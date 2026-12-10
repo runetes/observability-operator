@@ -57,3 +57,8 @@ You can find further details of the operator in our [development documentation](
 
 This project is released under MIT license. You can find a copy of the
 license terms in the LICENSE file.
+
+## Documentation
+
+<https://observability-operator.runetes.dev/>, built from [`site/`](site/) and published by
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) on a push to `main`.
