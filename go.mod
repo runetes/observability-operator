@@ -5,14 +5,14 @@ go 1.22.3
 toolchain go1.23.2
 
 require (
-	github.com/adevinta/go-k8s-toolkit v0.0.0-20240913131011-109953036918
-	github.com/adevinta/go-log-toolkit v0.0.0-20241010115832-de31e6161a8e
 	github.com/go-logr/logr v1.4.2
 	github.com/grafana/grafana-com-public-clients/go/gcom v0.0.0-20241023082751-1bde2051eadd
 	github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring v0.50.0
 	github.com/prometheus/client_golang v1.19.1
 	github.com/prometheus/common v0.55.0
 	github.com/prometheus/prometheus v1.8.2-0.20210701133801-b0944590a1c9
+	github.com/runetes/go-k8s-toolkit v0.0.0-20261210164650-74fee41729fc
+	github.com/runetes/go-log-toolkit v0.0.0-20261210164716-ea8c9e8f3aec
 	github.com/sirupsen/logrus v1.9.3
 	github.com/stretchr/testify v1.9.0
 	gopkg.in/yaml.v3 v3.0.1
@@ -28,7 +28,6 @@ require (
 
 require (
 	github.com/Microsoft/go-winio v0.5.0 // indirect
-	github.com/adevinta/go-system-toolkit v0.0.0-20240912143443-133d8c380cfc // indirect
 	github.com/alecthomas/units v0.0.0-20211218093645-b94a6e3cc137 // indirect
 	github.com/armon/go-metrics v0.3.6 // indirect
 	github.com/aws/aws-sdk-go v1.44.11 // indirect
@@ -72,6 +71,8 @@ require (
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
 	github.com/prometheus/client_model v0.6.1 // indirect
 	github.com/prometheus/procfs v0.15.1 // indirect
+	github.com/runetes/go-system-toolkit v0.0.0-20261210164820-a78b85e0c9a1 // indirect
+	github.com/runetes/go-testutils-toolkit v0.0.0-20261210164743-bda33c358728 // indirect
 	github.com/spf13/afero v1.8.2 // indirect
 	github.com/spf13/pflag v1.0.5 // indirect
 	github.com/vladimirvivien/gexe v0.3.0 // indirect
