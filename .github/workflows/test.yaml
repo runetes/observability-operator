@@ -58,8 +58,9 @@ jobs:
 
     - run: |
         git fetch origin "${{ github.base_ref }}"
-        # Ensure the chart meets requirements
-        ct lint --remote origin --target-branch "${{ github.base_ref }}" --charts ./helm-chart/observability-operator
+        # Ensure the chart meets requirements. No version bump check: the published version is set
+        # at packaging time (hack/package-chart.sh), Chart.yaml's is not what gets released.
+        ct lint --check-version-increment=false --remote origin --target-branch "${{ github.base_ref }}" --charts ./helm-chart/observability-operator
         # Ensure the chart can be rendered with default values set and the generated yaml is coherent
         helm template ./helm-chart/observability-operator
         # Ensure the chart can be rendered with all values set and the generated yaml is coherent

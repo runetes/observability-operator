@@ -47,6 +47,17 @@ Alloy](https://grafana.com/docs/alloy/latest/) but we manage its
 deployment directly in this operator, so there are no dependenciies
 to install.
 
+## Install from the OCI registry
+
+The Helm chart is published to `oci://ghcr.io/runetes/charts/observability-operator`, one version
+per release and `0.0.0-latest` for the last `main` build:
+
+```bash
+helm pull oci://ghcr.io/runetes/charts/observability-operator --version X.Y.Z
+```
+
+See [releases and versions](./docs/releases.md).
+
 ## Contributing
 
 Refer to Please refer to the [code contribution guide](./CONTRIBUTING.md).
