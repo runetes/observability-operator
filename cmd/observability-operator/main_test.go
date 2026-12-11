@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"flag"
 	"os"
 	"os/exec"
 	"strings"
@@ -73,6 +73,9 @@ func installObservabilityOperator(t *testing.T, args ...string) {
 // the CLI flags, Helm values and immediate verifications on startup
 // passed.
 func TestDeployDefaultHelmChart(t *testing.T) {
+	if testenv == nil {
+		t.Skip("RUN_INTEGRATION_TESTS is not set")
+	}
 	t.Setenv("KUBECONFIG", testenv.EnvConf().KubeconfigFile())
 
 	secretName := "observability-operator-grafana-cloud-credentials"
@@ -138,10 +141,14 @@ func TestDeployDefaultHelmChart(t *testing.T) {
 	)
 }
 
+// CI passes -verify-alloy to every package (go test ./... -args -verify-alloy), so this test binary
+// has to accept it.
+var _ = flag.Bool("verify-alloy", false, "unused here")
+
 func TestMain(m *testing.M) {
+	// Without it, testenv stays nil: integration tests skip themselves, the others run.
 	if os.Getenv("RUN_INTEGRATION_TESTS") != "true" {
-		fmt.Printf("RUN_INTEGRATION_TESTS is not set, so skipping all tests of main")
-		os.Exit(0)
+		os.Exit(m.Run())
 	}
 
 	testenv = env.New()

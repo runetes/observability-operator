@@ -2,5 +2,8 @@ apiVersion: v1
 description: A Helm chart for Observability Operator
 name: observability-operator
 version: 2.0.0
+# ghcr links the published chart package to this repository.
+sources:
+- https://github.com/runetes/observability-operator
 maintainers:
 - name: tjamet
